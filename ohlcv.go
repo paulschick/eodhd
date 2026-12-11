@@ -17,7 +17,7 @@ type OhlcvParams struct {
 	FromTime    *time.Time     `url:"-"`
 	ToTime      *time.Time     `url:"-"`
 	From        *string        `url:"from,omitempty"`
-	To          *string        `url:"from,omitempty"`
+	To          *string        `url:"to,omitempty"`
 	ApiToken    string         `url:"api_token"`
 }
 
