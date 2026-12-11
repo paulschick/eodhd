@@ -6,6 +6,7 @@ package eodhd
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"github.com/gocarina/gocsv"
 	"github.com/hashicorp/go-cleanhttp"
 	"github.com/hashicorp/go-retryablehttp"
@@ -76,6 +77,10 @@ type Client struct {
 }
 
 func NewClient(token string, options ...ClientOption) (*Client, error) {
+	if strings.TrimSpace(token) == "" {
+		return nil, errors.New("api token must not be empty")
+	}
+
 	client := &Client{
 		apiToken:          token,
 		countryCode:       defaultCountryCode,
