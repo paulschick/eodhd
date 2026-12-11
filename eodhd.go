@@ -6,6 +6,7 @@ package eodhd
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"github.com/gocarina/gocsv"
 	"github.com/hashicorp/go-cleanhttp"
 	"github.com/hashicorp/go-retryablehttp"
@@ -238,6 +239,20 @@ func (r *Response) SetHeaderValues() {
 	}
 }
 
+// APIError represents a non-2xx HTTP response returned by the EODHD API.
+type APIError struct {
+	StatusCode int
+	Body       string
+}
+
+// Error implements the error interface.
+func (e *APIError) Error() string {
+	if e.Body == "" {
+		return fmt.Sprintf("eodhd api error: status %d", e.StatusCode)
+	}
+	return fmt.Sprintf("eodhd api error: status %d: %s", e.StatusCode, strings.TrimSpace(e.Body))
+}
+
 func (c *Client) Do(req *retryablehttp.Request, data interface{}) (*Response, error) {
 	resp, err := c.client.Do(req)
 	if err != nil {
@@ -264,6 +279,13 @@ func (c *Client) Do(req *retryablehttp.Request, data interface{}) (*Response, er
 	bodyBytes, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return nil, err
+	}
+
+	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
+		return response, &APIError{
+			StatusCode: resp.StatusCode,
+			Body:       string(bodyBytes),
+		}
 	}
 
 	if format == formatCSV {
