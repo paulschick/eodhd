@@ -17,3 +17,14 @@ func TestExchangeParams_BuildPath(t *testing.T) {
 		t.Errorf("expected %s, got %s", expected, result)
 	}
 }
+
+func TestExchangesService_GetExchanges_Validation(t *testing.T) {
+	c, err := NewClient("test-token")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.apiToken = ""
+	if _, _, err := c.ExchangesService.GetExchanges(); err == nil {
+		t.Error("expected error for empty API token")
+	}
+}

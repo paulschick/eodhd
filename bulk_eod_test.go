@@ -21,3 +21,19 @@ func TestBulkEodParams_BuildPath(t *testing.T) {
 		t.Errorf("expected %s, got %s", expected, u)
 	}
 }
+
+func TestBulkEodService_GetBulkEod_Validation(t *testing.T) {
+	c, err := NewClient("test-token")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	empty := ""
+	if _, _, err := c.BulkEodService.GetBulkEod(&empty, nil); err == nil {
+		t.Error("expected error for empty exchange")
+	}
+	ws := "   "
+	if _, _, err := c.BulkEodService.GetBulkEod(&ws, nil); err == nil {
+		t.Error("expected error for whitespace exchange")
+	}
+}

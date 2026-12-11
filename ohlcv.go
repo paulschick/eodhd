@@ -4,9 +4,11 @@
 package eodhd
 
 import (
+	"errors"
 	"fmt"
 	"github.com/google/go-querystring/query"
 	"net/url"
+	"strings"
 	"time"
 )
 
@@ -85,6 +87,16 @@ func NewOhlcvService(c RequestClient) *OhlcvService {
 }
 
 func (o *OhlcvService) GetOhlcv(symbol string, countryCode *string, format *RequestFormat, from, to *time.Time) ([]*Ohlcv, *Response, error) {
+	if strings.TrimSpace(symbol) == "" {
+		return nil, nil, errors.New("symbol must not be empty")
+	}
+	if countryCode != nil && strings.TrimSpace(*countryCode) == "" {
+		return nil, nil, errors.New("country code must not be empty")
+	}
+	if from != nil && to != nil && from.After(*to) {
+		return nil, nil, errors.New("from date must not be after to date")
+	}
+
 	var f *RequestFormat
 	if format == nil {
 		f = GetFormatCsv()

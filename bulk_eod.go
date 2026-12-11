@@ -4,9 +4,11 @@
 package eodhd
 
 import (
+	"errors"
 	"fmt"
 	"github.com/google/go-querystring/query"
 	"net/url"
+	"strings"
 )
 
 type BulkEod struct {
@@ -83,6 +85,10 @@ func NewBulkEodService(c RequestClient) *BulkEodService {
 }
 
 func (b *BulkEodService) GetBulkEod(exchange *string, format *RequestFormat) ([]*BulkEod, *Response, error) {
+	if exchange != nil && strings.TrimSpace(*exchange) == "" {
+		return nil, nil, errors.New("exchange must not be empty")
+	}
+
 	params := NewBulkEodParams(b.c.GetApiToken(), exchange, format)
 	u, err := params.BuildPath(b.c.GetBaseUrl())
 	if err != nil {

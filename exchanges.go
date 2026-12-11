@@ -4,9 +4,11 @@
 package eodhd
 
 import (
+	"errors"
 	"fmt"
 	"github.com/google/go-querystring/query"
 	"net/url"
+	"strings"
 )
 
 type ExchangesService struct {
@@ -63,6 +65,13 @@ func NewExchangesService(c RequestClient) *ExchangesService {
 }
 
 func (e *ExchangesService) GetExchanges() ([]*Exchange, *Response, error) {
+	if strings.TrimSpace(e.c.GetApiToken()) == "" {
+		return nil, nil, errors.New("api token must not be empty")
+	}
+	if e.c.GetBaseUrl() == nil {
+		return nil, nil, errors.New("base url must not be nil")
+	}
+
 	exchangeParams := NewExchangeParams(e.c.GetApiToken())
 	u, err := exchangeParams.BuildPath(e.c.GetBaseUrl())
 	if err != nil {

@@ -17,3 +17,23 @@ func TestTickerParams_BuildPath(t *testing.T) {
 		t.Errorf("expected %s, got %s", expected, u)
 	}
 }
+
+func TestTickerService_GetTickers_Validation(t *testing.T) {
+	c, err := NewClient("test-token")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, _, err := c.TickerService.GetTickers("", nil); err == nil {
+		t.Error("expected error for empty exchangeCode")
+	}
+	if _, _, err := c.TickerService.GetTickers("  ", nil); err == nil {
+		t.Error("expected error for whitespace exchangeCode")
+	}
+
+	baseURL, _ := url.Parse("https://eodhd.com/api")
+	p := &TickerParams{ApiToken: "test-token", Format: GetFormatCsv()}
+	if _, err := p.BuildPath(baseURL); err == nil {
+		t.Error("expected error for nil ExchangeCode in BuildPath")
+	}
+}
