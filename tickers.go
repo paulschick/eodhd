@@ -4,9 +4,11 @@
 package eodhd
 
 import (
+	"errors"
 	"fmt"
 	"github.com/google/go-querystring/query"
 	"net/url"
+	"strings"
 )
 
 type Ticker struct {
@@ -50,6 +52,9 @@ func (t *TickerParams) GetEncoded() (string, error) {
 }
 
 func (t *TickerParams) BuildPath(baseUrl *url.URL) (string, error) {
+	if t.ExchangeCode == nil || strings.TrimSpace(*t.ExchangeCode) == "" {
+		return "", errors.New("exchange code must not be empty")
+	}
 	basePath := fmt.Sprintf("exchange-symbol-list/%s", *t.ExchangeCode)
 	bURLCopy := *baseUrl
 	bURL := &bURLCopy
@@ -73,6 +78,10 @@ func NewTickerService(c RequestClient) *TickerService {
 }
 
 func (t *TickerService) GetTickers(exchangeCode string, format *RequestFormat) ([]*Ticker, *Response, error) {
+	if strings.TrimSpace(exchangeCode) == "" {
+		return nil, nil, errors.New("exchange code must not be empty")
+	}
+
 	var reqForm RequestFormat
 	if format == nil {
 		reqForm = formatCSV
