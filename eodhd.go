@@ -19,6 +19,7 @@ import (
 	"time"
 )
 
+// RequestFormat represents the response serialization format requested from the EODHD API.
 type RequestFormat string
 
 const (
@@ -38,16 +39,19 @@ const (
 	DefaultBurstPercent     = 0.25
 )
 
+// GetFormatCsv returns a pointer to the CSV request format.
 func GetFormatCsv() *RequestFormat {
 	f := formatCSV
 	return &f
 }
 
+// GetFormatJson returns a pointer to the JSON request format.
 func GetFormatJson() *RequestFormat {
 	f := formatJson
 	return &f
 }
 
+// RequestClient defines the HTTP client operations used by API services.
 type RequestClient interface {
 	NewGetRequest(requestUrl string, headers *map[string]string) (*retryablehttp.Request, error)
 	Do(req *retryablehttp.Request, data interface{}) (*Response, error)
@@ -55,6 +59,7 @@ type RequestClient interface {
 	GetBaseUrl() *url.URL
 }
 
+// Client manages communication with the EODHD API, including rate limiting and retries.
 type Client struct {
 	client        *retryablehttp.Client
 	baseUrl       *url.URL
@@ -75,6 +80,7 @@ type Client struct {
 	BulkEodService   *BulkEodService
 }
 
+// NewClient creates a new EODHD API client with the given API token and optional configuration.
 func NewClient(token string, options ...ClientOption) (*Client, error) {
 	client := &Client{
 		apiToken:          token,
@@ -139,19 +145,23 @@ func (c *Client) applyOptions(options ...ClientOption) error {
 	return nil
 }
 
+// GetApiToken returns the API token configured on the client.
 func (c *Client) GetApiToken() string {
 	return c.apiToken
 }
 
+// GetCountryCode returns the default country code configured on the client.
 func (c *Client) GetCountryCode() string {
 	return c.countryCode
 }
 
+// GetBaseUrl returns a copy of the base URL used for API requests.
 func (c *Client) GetBaseUrl() *url.URL {
 	u := *c.baseUrl
 	return &u
 }
 
+// GetDefaultFormat returns the default response format configured on the client.
 func (c *Client) GetDefaultFormat() RequestFormat {
 	return c.defaultFormat
 }
@@ -170,6 +180,7 @@ func (c *Client) setBaseUrl(urlStr string) error {
 	return nil
 }
 
+// NewGetRequest constructs a retryable HTTP GET request with the client's User-Agent and optional headers.
 func (c *Client) NewGetRequest(requestUrl string, headers *map[string]string) (*retryablehttp.Request, error) {
 	reqHeaders := make(http.Header)
 	if c.UserAgent != "" {
@@ -211,6 +222,7 @@ func (c *Client) configureRateLimiter(ctx context.Context, limitAmt int) {
 	_ = c.limiter.Wait(ctx)
 }
 
+// Response wraps an http.Response with parsed EODHD rate-limit header values.
 type Response struct {
 	*http.Response
 
@@ -219,7 +231,9 @@ type Response struct {
 }
 
 const (
-	RateLimitHeader          = "X-RateLimit-Limit"
+	// RateLimitHeader is the HTTP header containing the per-minute API rate limit.
+	RateLimitHeader = "X-RateLimit-Limit"
+	// RateLimitRemainingHeader is the HTTP header containing the remaining requests in the current window.
 	RateLimitRemainingHeader = "X-RateLimit-Remaining"
 )
 
@@ -229,6 +243,7 @@ func newResponse(response *http.Response) *Response {
 	return r
 }
 
+// SetHeaderValues parses rate limit headers from the underlying HTTP response.
 func (r *Response) SetHeaderValues() {
 	if limit := r.Header.Get(RateLimitHeader); limit != "" {
 		r.RateLimit, _ = strconv.Atoi(limit)
@@ -238,6 +253,7 @@ func (r *Response) SetHeaderValues() {
 	}
 }
 
+// Do executes req and unmarshals the CSV or JSON response body into data.
 func (c *Client) Do(req *retryablehttp.Request, data interface{}) (*Response, error) {
 	resp, err := c.client.Do(req)
 	if err != nil {

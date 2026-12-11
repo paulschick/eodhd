@@ -9,15 +9,18 @@ import (
 	"net/url"
 )
 
+// ExchangesService provides access to the EODHD exchanges list endpoint.
 type ExchangesService struct {
 	c RequestClient
 }
 
+// ExchangeParams holds query parameters for the exchanges list endpoint.
 type ExchangeParams struct {
 	ApiToken string        `url:"api_token"`
 	Format   RequestFormat `url:"fmt"`
 }
 
+// NewExchangeParams creates ExchangeParams for the given API token using JSON format.
 func NewExchangeParams(apiToken string) *ExchangeParams {
 	return &ExchangeParams{
 		ApiToken: apiToken,
@@ -25,6 +28,7 @@ func NewExchangeParams(apiToken string) *ExchangeParams {
 	}
 }
 
+// GetEncoded encodes the ExchangeParams into a URL query string.
 func (e *ExchangeParams) GetEncoded() (string, error) {
 	q, err := query.Values(e)
 	if err != nil {
@@ -33,6 +37,7 @@ func (e *ExchangeParams) GetEncoded() (string, error) {
 	return q.Encode(), nil
 }
 
+// BuildPath constructs the full exchanges-list request URL from baseUrl.
 func (e *ExchangeParams) BuildPath(baseUrl *url.URL) (string, error) {
 	basePath := fmt.Sprintf("exchanges-list/")
 	bURLCopy := *baseUrl
@@ -46,6 +51,7 @@ func (e *ExchangeParams) BuildPath(baseUrl *url.URL) (string, error) {
 	return bURL.String(), nil
 }
 
+// Exchange represents a financial exchange returned by the exchanges list endpoint.
 type Exchange struct {
 	Name         string `json:"Name"`
 	Code         string `json:"Code"`
@@ -56,12 +62,14 @@ type Exchange struct {
 	CountryISO3  string `json:"CountryISO3"`
 }
 
+// NewExchangesService creates a new ExchangesService backed by c.
 func NewExchangesService(c RequestClient) *ExchangesService {
 	return &ExchangesService{
 		c: c,
 	}
 }
 
+// GetExchanges fetches the list of all supported exchanges from EODHD.
 func (e *ExchangesService) GetExchanges() ([]*Exchange, *Response, error) {
 	exchangeParams := NewExchangeParams(e.c.GetApiToken())
 	u, err := exchangeParams.BuildPath(e.c.GetBaseUrl())
