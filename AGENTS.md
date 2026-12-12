@@ -24,6 +24,15 @@ This is a Go API wrapper for the EODHD (End of Day Historical Data) financial AP
 go test ./...
 ```
 
+## Definition of done
+
+- `gofmt -l .` prints nothing.
+- `go vet ./...` and `go test ./...` pass.
+- Keep the pull request to one focused change and link the issue with `Fixes #N`.
+- For new behavior or a bug fix, add a test that fails against the old code.
+- Do not open dependency-update or translation pull requests.
+- Disclose in the pull request description if an AI agent wrote the change.
+
 ## Code Style
 
 - Follow standard Go conventions (`gofmt`, `go vet`)
@@ -34,7 +43,7 @@ go test ./...
 
 - One-line commit messages only (no body, no additional comments)
 - No attribution lines (no Co-Authored-By, no Signed-off-by)
-- Imperative mood (e.g., "add rate limiter", "fix validation bug")
+- Use a lowercase imperative subject on one line, such as `fix validation bug`. Do not add trailers.
 
 ## Areas That Need Work
 
