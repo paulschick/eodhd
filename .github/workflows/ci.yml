@@ -9,20 +9,53 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  check:
+    name: ${{ matrix.check }} (go ${{ matrix.go }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [gofmt, vet, build, lint, test]
+        go: [go.mod, stable]
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
-          go-version-file: go.mod
+          go-version-file: ${{ matrix.go == 'go.mod' && 'go.mod' || '' }}
+          go-version: ${{ matrix.go == 'stable' && 'stable' || '' }}
 
-      - name: Vet
+      - name: gofmt
+        if: matrix.check == 'gofmt'
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "These files need gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: go vet
+        if: matrix.check == 'vet'
         run: go vet ./...
 
-      - name: Test
-        run: go test -race -cover ./...
+      - name: go build
+        if: matrix.check == 'build'
+        run: go build ./...
+
+      - name: golangci-lint
+        if: matrix.check == 'lint'
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.16.0
+
+      - name: go test
+        if: matrix.check == 'test'
+        run: go test -race ./...
