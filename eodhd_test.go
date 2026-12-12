@@ -110,3 +110,118 @@ func TestNewClient_EmptyToken(t *testing.T) {
 		})
 	}
 }
+
+func TestClient_Getters(t *testing.T) {
+	c, err := NewClient("my-secret-token")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := c.GetApiToken(); got != "my-secret-token" {
+		t.Errorf("expected token %q, got %q", "my-secret-token", got)
+	}
+	if got := c.GetCountryCode(); got != "US" {
+		t.Errorf("expected country code %q, got %q", "US", got)
+	}
+	if got := c.GetBaseUrl().String(); got != defaultBaseUrl {
+		t.Errorf("expected base url %q, got %q", defaultBaseUrl, got)
+	}
+	if got := c.GetDefaultFormat(); got != formatCSV {
+		t.Errorf("expected default format %q, got %q", formatCSV, got)
+	}
+}
+
+func TestClient_NewGetRequest(t *testing.T) {
+	c, err := NewClient("test-token")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	headers := map[string]string{"X-Custom": "value"}
+	req, err := c.NewGetRequest("https://eodhd.com/api/test", &headers)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if req.Method != http.MethodGet {
+		t.Errorf("expected GET, got %s", req.Method)
+	}
+	if got := req.Header.Get("User-Agent"); got != userAgent {
+		t.Errorf("expected User-Agent %q, got %q", userAgent, got)
+	}
+	if got := req.Header.Get("X-Custom"); got != "value" {
+		t.Errorf("expected X-Custom %q, got %q", "value", got)
+	}
+}
+
+func TestResponse_SetHeaderValues(t *testing.T) {
+	h := make(http.Header)
+	h.Set(RateLimitHeader, "1000")
+	h.Set(RateLimitRemainingHeader, "950")
+
+	resp := &Response{Response: &http.Response{Header: h}}
+	resp.SetHeaderValues()
+
+	if resp.RateLimit != 1000 {
+		t.Errorf("expected RateLimit 1000, got %d", resp.RateLimit)
+	}
+	if resp.RateLimitRemaining != 950 {
+		t.Errorf("expected RateLimitRemaining 950, got %d", resp.RateLimitRemaining)
+	}
+}
+
+func TestClient_Do_JSONAndCSV(t *testing.T) {
+	t.Run("json", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set(RateLimitHeader, "1000")
+			w.Header().Set(RateLimitRemainingHeader, "999")
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`[{"date":"2024-01-02","open":100,"high":105,"low":99,"close":104,"adjusted_close":104,"volume":1000}]`))
+		}))
+		defer srv.Close()
+
+		c, err := NewClient("test-token")
+		if err != nil {
+			t.Fatal(err)
+		}
+		req, err := c.NewGetRequest(srv.URL+"/eod/AAPL.US?fmt=json", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var data []*Ohlcv
+		resp, err := c.Do(req, &data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if resp.RateLimit != 1000 || resp.RateLimitRemaining != 999 {
+			t.Errorf("unexpected rate limit headers: %d / %d", resp.RateLimit, resp.RateLimitRemaining)
+		}
+		if len(data) != 1 || data[0].Close != 104 {
+			t.Fatalf("unexpected decoded data: %+v", data)
+		}
+	})
+
+	t.Run("csv", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set(RateLimitHeader, "1000")
+			_, _ = w.Write([]byte("Date,Open,High,Low,Close,Adjusted_close,Volume\n2024-01-02,100,105,99,104,104,1000\n"))
+		}))
+		defer srv.Close()
+
+		c, err := NewClient("test-token")
+		if err != nil {
+			t.Fatal(err)
+		}
+		req, err := c.NewGetRequest(srv.URL+"/eod/AAPL.US?fmt=csv", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var data []*Ohlcv
+		_, err = c.Do(req, &data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(data) != 1 || data[0].Date != "2024-01-02" {
+			t.Fatalf("unexpected decoded csv data: %+v", data)
+		}
+	})
+}
