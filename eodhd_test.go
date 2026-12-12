@@ -24,3 +24,25 @@ func TestClient_ApplyOptions(t *testing.T) {
 		t.Errorf("expected limiter burst to be 0.10, got %f", burstRounded)
 	}
 }
+
+func TestNewClient_EmptyToken(t *testing.T) {
+	cases := []struct {
+		name  string
+		token string
+	}{
+		{name: "empty", token: ""},
+		{name: "whitespace", token: "   \t\n"},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			c, err := NewClient(tc.token)
+			if err == nil {
+				t.Fatalf("expected error for %s token, got nil", tc.name)
+			}
+			if c != nil {
+				t.Errorf("expected nil client on error, got %v", c)
+			}
+		})
+	}
+}
