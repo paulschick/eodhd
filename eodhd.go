@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/go-retryablehttp"
 	"golang.org/x/time/rate"
 	"io"
+	"log"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -231,10 +232,20 @@ func newResponse(response *http.Response) *Response {
 
 func (r *Response) SetHeaderValues() {
 	if limit := r.Header.Get(RateLimitHeader); limit != "" {
-		r.RateLimit, _ = strconv.Atoi(limit)
+		v, err := strconv.Atoi(limit)
+		if err != nil {
+			log.Printf("eodhd: invalid %s header %q: %v", RateLimitHeader, limit, err)
+		} else {
+			r.RateLimit = v
+		}
 	}
 	if remaining := r.Header.Get(RateLimitRemainingHeader); remaining != "" {
-		r.RateLimitRemaining, _ = strconv.Atoi(remaining)
+		v, err := strconv.Atoi(remaining)
+		if err != nil {
+			log.Printf("eodhd: invalid %s header %q: %v", RateLimitRemainingHeader, remaining, err)
+		} else {
+			r.RateLimitRemaining = v
+		}
 	}
 }
 

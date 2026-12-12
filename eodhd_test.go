@@ -4,7 +4,11 @@
 package eodhd
 
 import (
+	"bytes"
+	"log"
 	"math"
+	"net/http"
+	"strings"
 	"testing"
 )
 
@@ -22,5 +26,27 @@ func TestClient_ApplyOptions(t *testing.T) {
 	}
 	if burstRounded != 0.10 {
 		t.Errorf("expected limiter burst to be 0.10, got %f", burstRounded)
+	}
+}
+
+func TestResponse_SetHeaderValues_MalformedHeaders(t *testing.T) {
+	var buf bytes.Buffer
+	origOut := log.Writer()
+	log.SetOutput(&buf)
+	defer log.SetOutput(origOut)
+
+	h := make(http.Header)
+	h.Set(RateLimitHeader, "not-a-number")
+	h.Set(RateLimitRemainingHeader, "also-bad")
+
+	resp := &Response{Response: &http.Response{Header: h}}
+	resp.SetHeaderValues()
+
+	if resp.RateLimit != 0 || resp.RateLimitRemaining != 0 {
+		t.Errorf("expected zero values on malformed headers, got %d / %d", resp.RateLimit, resp.RateLimitRemaining)
+	}
+	logged := buf.String()
+	if !strings.Contains(logged, RateLimitHeader) || !strings.Contains(logged, RateLimitRemainingHeader) {
+		t.Errorf("expected malformed header warnings in log, got %q", logged)
 	}
 }
