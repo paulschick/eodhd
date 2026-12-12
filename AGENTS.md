@@ -17,6 +17,9 @@ This is a Go API wrapper for the EODHD (End of Day Historical Data) financial AP
 - `params.go` — Params interface
 - `util.go` — Utility helpers
 - `cmd/examples/` — Usage examples
+- `*_test.go` — Tests alongside the corresponding package code
+- `CONTRIBUTING.md` — Contribution and AI disclosure guidance
+- `.github/` — GitHub configuration and repository guidance
 
 ## Running Tests
 
@@ -45,10 +48,6 @@ go test ./...
 - No attribution lines (no Co-Authored-By, no Signed-off-by)
 - Use a lowercase imperative subject on one line, such as `fix validation bug`. Do not add trailers.
 
-## Areas That Need Work
+## Where to Find Work
 
-- Test coverage is at 38% — many exported functions are untested
-- Most exported functions lack GoDoc comments
-- README is minimal and needs expansion
-- Input validation is missing in several places
-- There is a known bug in `ohlcv.go` where the `To` field has an incorrect URL tag
+See the [open issues labelled good first issue](https://github.com/paulschick/eodhd/labels/good%20first%20issue) for scoped contributions. Check for an existing pull request before starting.
