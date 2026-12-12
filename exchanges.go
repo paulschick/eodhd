@@ -1,10 +1,9 @@
 // Copyright (c) Paul Schick
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: MIT
 
 package eodhd
 
 import (
-	"fmt"
 	"github.com/google/go-querystring/query"
 	"net/url"
 )
@@ -34,7 +33,7 @@ func (e *ExchangeParams) GetEncoded() (string, error) {
 }
 
 func (e *ExchangeParams) BuildPath(baseUrl *url.URL) (string, error) {
-	basePath := fmt.Sprintf("exchanges-list/")
+	basePath := "exchanges-list/"
 	bURLCopy := *baseUrl
 	bURL := &bURLCopy
 	bURL = bURL.JoinPath(basePath)
