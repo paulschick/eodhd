@@ -20,6 +20,8 @@ This is a Go API wrapper for the EODHD (End of Day Historical Data) financial AP
 - `*_test.go` — Tests alongside the corresponding package code
 - `CONTRIBUTING.md` — Contribution and AI disclosure guidance
 - `.github/` — GitHub configuration and repository guidance
+- `GLOSSARY.md` — Terms used for the contribution process
+- `.claude/skills/review-pr/` — The maintainer review that pull requests get
 
 ## Running Tests
 
@@ -35,6 +37,8 @@ go test ./...
 - For new behavior or a bug fix, add a test that fails against the old code.
 - Do not open dependency-update or translation pull requests.
 - Disclose in the pull request description if an AI agent wrote the change.
+
+The maintainer reviews pull requests against this list.
 
 ## Code Style
 
