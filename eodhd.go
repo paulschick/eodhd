@@ -108,10 +108,8 @@ func NewClient(token string, options ...ClientOption) (*Client, error) {
 			}
 			return false, nil
 		},
-		Backoff: func(min, max time.Duration, attemptNum int, resp *http.Response) time.Duration {
-			min = 1 * time.Second
-			max = 2 * time.Second
-			return retryablehttp.LinearJitterBackoff(min, max, attemptNum, resp)
+		Backoff: func(_, _ time.Duration, attemptNum int, resp *http.Response) time.Duration {
+			return retryablehttp.LinearJitterBackoff(1*time.Second, 2*time.Second, attemptNum, resp)
 		},
 		ErrorHandler: retryablehttp.PassthroughErrorHandler,
 		HTTPClient:   cleanhttp.DefaultClient(),
