@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   check:
-    name: ${{ matrix.check }} (go ${{ matrix.go }})
+    name: ${{ matrix.check }} (${{ matrix.go }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
