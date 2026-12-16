@@ -5,7 +5,6 @@ package eodhd
 
 import (
 	"context"
-	"fmt"
 	"github.com/google/go-querystring/query"
 	"net/url"
 )
@@ -57,10 +56,13 @@ func (t *TickerParams) GetEncoded() (string, error) {
 
 // BuildPath constructs the full exchange-symbol-list request URL from baseUrl.
 func (t *TickerParams) BuildPath(baseUrl *url.URL) (string, error) {
-	basePath := fmt.Sprintf("exchange-symbol-list/%s", *t.ExchangeCode)
+	segment, err := escapePathSegment(*t.ExchangeCode)
+	if err != nil {
+		return "", err
+	}
 	bURLCopy := *baseUrl
 	bURL := &bURLCopy
-	bURL = bURL.JoinPath(basePath)
+	bURL = bURL.JoinPath("exchange-symbol-list", segment)
 	encoded, err := t.GetEncoded()
 	if err != nil {
 		return "", err

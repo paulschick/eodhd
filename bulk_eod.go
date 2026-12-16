@@ -5,7 +5,6 @@ package eodhd
 
 import (
 	"context"
-	"fmt"
 	"github.com/google/go-querystring/query"
 	"net/url"
 )
@@ -66,10 +65,13 @@ func (b *BulkEodParams) GetEncoded() (string, error) {
 
 // BuildPath constructs the full Bulk EOD request URL from baseUrl.
 func (b *BulkEodParams) BuildPath(baseUrl *url.URL) (string, error) {
-	basePath := fmt.Sprintf("eod-bulk-last-day/%s", b.Exchange)
+	segment, err := escapePathSegment(b.Exchange)
+	if err != nil {
+		return "", err
+	}
 	bURLCopy := *baseUrl
 	bURL := &bURLCopy
-	bURL = bURL.JoinPath(basePath)
+	bURL = bURL.JoinPath("eod-bulk-last-day", segment)
 	encoded, err := b.GetEncoded()
 	if err != nil {
 		return "", err
