@@ -6,6 +6,8 @@ package eodhd
 import (
 	"errors"
 	"math"
+	"net/url"
+	"strings"
 	"time"
 )
 
@@ -38,5 +40,26 @@ func SetTimeout(timeout time.Duration) ClientOption {
 		}
 		c.client.HTTPClient.Timeout = timeout
 		return nil
+	}
+}
+
+// SetBaseURL sets the base URL API requests are sent to, so a client can point
+// at an httptest.Server, a proxy or a mirror of the API instead of
+// https://eodhd.com/api/. A trailing slash is added when missing. NewClient
+// returns an error if the URL cannot be parsed or has no scheme and host.
+func SetBaseURL(baseURL string) ClientOption {
+	return func(c *Client) error {
+		baseURL = strings.TrimSpace(baseURL)
+		if baseURL == "" {
+			return errors.New("base URL must not be empty")
+		}
+		parsed, err := url.Parse(baseURL)
+		if err != nil {
+			return err
+		}
+		if parsed.Scheme == "" || parsed.Host == "" {
+			return errors.New("base URL must include a scheme and host")
+		}
+		return c.setBaseUrl(baseURL)
 	}
 }
