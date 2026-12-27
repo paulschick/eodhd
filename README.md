@@ -75,6 +75,7 @@ func main() {
 | `client.BulkEodService` | `GetBulkEod(ctx, exchange, format)` | Bulk end-of-day prices for an entire exchange |
 | `client.TickerService` | `GetTickers(ctx, exchangeCode, format)` | List of all tickers traded on an exchange |
 | `client.ExchangesService` | `GetExchanges(ctx)` | List of all supported financial exchanges |
+| `client.ExchangesService` | `GetExchangeDetails(ctx, code)` | Trading hours and holidays for a v2 exchange code (e.g. `XHKG`) |
 | `client.SearchService` | `Search(ctx, query, options)` | Find active instruments by ticker, company name, or ISIN |
 
 The [earnings calendar](https://eodhd.com/financial-apis/calendar-upcoming-earnings-ipos-and-splits) defaults to today through seven days ahead, even for a single symbol. For historical results, pass explicit dates. A year across all tickers can return about 21 MB, so split large requests into shorter date ranges.
