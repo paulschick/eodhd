@@ -94,8 +94,8 @@ func TestExchangesService_GetExchangeDetails(t *testing.T) {
 	}
 }
 
-func TestGetExchangeDetailsInvalidCode(t *testing.T) {
-	s := NewExchangesService(nil) // Invalid input must fail before accessing the client.
+func TestExchangesService_RejectsInvalidCodeBeforeUsingClient(t *testing.T) {
+	s := NewExchangesService(nil)
 	for _, code := range []string{"", " \t", ".", ".."} {
 		if _, _, err := s.GetExchangeDetails(context.Background(), code); err == nil {
 			t.Errorf("accepted invalid code %q", code)
