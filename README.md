@@ -79,6 +79,13 @@ func main() {
 | `client.ExchangesService` | `GetExchangeDetails(ctx, code)` | Trading hours and holidays for a v2 exchange code (e.g. `XHKG`) |
 | `client.SearchService` | `Search(ctx, query, options)` | Find active instruments by ticker, company name, or ISIN |
 | `client.NewsService` | `GetNews(ctx, options)` | Financial news articles by ticker, topic, or date range (JSON) |
+| `client.LiveService` | `GetQuotes(ctx, symbols)` | Latest quotes for one or more symbols (stocks are delayed by 15–20 minutes) |
+
+For [delayed quotes](https://eodhd.com/financial-apis/live-ohlcv-stocks-api), pass one ticker per element, for example `[]string{"AAPL.US", "TSLA.US"}`. `Close` is the latest price. `Open`, `High`, `Low` and `Volume` cover the session so far. EODHD recommends at most 15–20 symbols per request and counts one API call per symbol.
+
+Match each quote to its symbol using `LiveQuote.Code`. If a symbol appears more than once in the request, EODHD may return it only once.
+
+If any numeric field contains `NA`, `GetQuotes` returns a decoding error and the HTTP response. It returns no quotes from that batch.
 
 The [earnings calendar](https://eodhd.com/financial-apis/calendar-upcoming-earnings-ipos-and-splits) defaults to today through seven days ahead, even for a single symbol. For historical results, pass explicit dates. A year across all tickers can return about 21 MB, so split large requests into shorter date ranges.
 
@@ -282,7 +289,6 @@ For newer prices, start a new directory: copy `tickers.txt` there and run the co
 See [Supported Endpoints](#supported-endpoints) for current coverage. The following endpoints are still on the roadmap.
 
 - Fundamentals ([#77](https://github.com/paulschick/eodhd/issues/77))
-- Real-time prices ([#76](https://github.com/paulschick/eodhd/issues/76))
 
 If you need one of them, or one that is not listed, [open an issue](https://github.com/paulschick/eodhd/issues).
 
