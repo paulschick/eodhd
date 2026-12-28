@@ -49,7 +49,7 @@ func TestNewsService_GetNews(t *testing.T) {
 		{
 			name: "all filters and boundary window",
 			options: &NewsOptions{
-				Symbol: "AAPL.US,BRK/B.US",
+				Symbol: "BRK/B.US",
 				Topic:  "earnings & guidance",
 				From:   &from,
 				To:     &to,
@@ -57,7 +57,7 @@ func TestNewsService_GetNews(t *testing.T) {
 				Offset: 9000,
 			},
 			want: url.Values{
-				"s":      {"AAPL.US,BRK/B.US"},
+				"s":      {"BRK/B.US"},
 				"t":      {"earnings & guidance"},
 				"from":   {"2025-01-10"},
 				"to":     {"2025-01-20"},
@@ -170,6 +170,7 @@ func TestNewsService_RejectsInvalidOptionsBeforeRequest(t *testing.T) {
 		options *NewsOptions
 	}{
 		{"blank symbol", &NewsOptions{Symbol: " \t"}},
+		{"multiple symbols", &NewsOptions{Symbol: "AAPL.US,TSLA.US"}},
 		{"blank topic", &NewsOptions{Topic: " \n"}},
 		{"negative limit", &NewsOptions{Limit: -1}},
 		{"limit above max", &NewsOptions{Limit: 1001}},
