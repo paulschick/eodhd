@@ -289,11 +289,7 @@ For newer prices, start a new directory: copy `tickers.txt` there and run the co
 
 ## Status and roadmap
 
-See [Supported Endpoints](#supported-endpoints) for current coverage. The client supports common-stock overviews. Financial statements and fundamentals for ETFs, funds and indices remain on the roadmap.
-
-Related issues
-
-- Fundamentals ([#77](https://github.com/paulschick/eodhd/issues/77))
+See [Supported Endpoints](#supported-endpoints) for current coverage. Fundamentals support is limited to common-stock overviews.
 
 To request support for another endpoint or instrument type, [open an issue](https://github.com/paulschick/eodhd/issues).
 

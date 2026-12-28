@@ -89,16 +89,15 @@ type Client struct {
 	OhlcvService        *OhlcvService
 	IntradayService     *IntradayService
 	FundamentalsService *FundamentalsService
-
-	ExchangesService *ExchangesService
-	TickerService    *TickerService
-	BulkEodService   *BulkEodService
-	SearchService    *SearchService
-	SplitService     *SplitService
-	DividendService  *DividendService
-	CalendarService  *CalendarService
-	NewsService      *NewsService
-	LiveService      *LiveService
+	ExchangesService    *ExchangesService
+	TickerService       *TickerService
+	BulkEodService      *BulkEodService
+	SearchService       *SearchService
+	SplitService        *SplitService
+	DividendService     *DividendService
+	CalendarService     *CalendarService
+	NewsService         *NewsService
+	LiveService         *LiveService
 }
 
 // NewClient creates a new EODHD API client with the given API token and optional configuration.
