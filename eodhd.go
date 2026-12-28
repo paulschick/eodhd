@@ -98,6 +98,7 @@ type Client struct {
 	DividendService  *DividendService
 	CalendarService  *CalendarService
 	NewsService      *NewsService
+	LiveService      *LiveService
 }
 
 // NewClient creates a new EODHD API client with the given API token and optional configuration.
@@ -165,6 +166,7 @@ func NewClient(token string, options ...ClientOption) (*Client, error) {
 	client.DividendService = NewDividendService(client)
 	client.CalendarService = NewCalendarService(client)
 	client.NewsService = NewNewsService(client)
+	client.LiveService = NewLiveService(client)
 
 	err = client.applyOptions(options...)
 	if err != nil {

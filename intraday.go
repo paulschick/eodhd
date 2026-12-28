@@ -37,8 +37,7 @@ func NewIntradayService(c RequestClient) *IntradayService {
 }
 
 // GetIntraday fetches bars for a raw symbol and exchange code. A nil countryCode
-// selects US. An empty interval selects 5m. A nil format selects JSON to retain
-// missing volume values. Times are sent as Unix seconds in UTC.
+// selects US. An empty interval selects 5m. A nil format selects JSON.
 //
 // The client checks the range in whole seconds only when both from and to
 // are set. The limit in 24-hour days is 120 for 1m, 600 for 5m and 7,200 for 1h.
