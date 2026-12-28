@@ -21,13 +21,13 @@ const (
 
 // NewsOptions filters financial news results. The zero value uses the API defaults.
 type NewsOptions struct {
-	// Symbol filters by ticker (for example, "AAPL.US"). Multiple tickers may be comma-separated.
+	// Symbol filters by a single ticker (for example, "AAPL.US").
 	Symbol string
 	// Topic filters by news topic tag (for example, "technology" or "earnings").
 	Topic string
-	// From is the earliest article date to include (formatted as YYYY-MM-DD).
+	// From is the earliest article date to include.
 	From *time.Time
-	// To is the latest article date to include (formatted as YYYY-MM-DD).
+	// To is the latest article date to include.
 	To *time.Time
 	// Limit is the maximum number of articles to return (1–1000). Zero uses the API default of 50.
 	Limit int
@@ -76,8 +76,8 @@ func (s *NewsService) GetNews(ctx context.Context, options *NewsOptions) ([]*New
 
 	if options != nil {
 		if options.Symbol != "" {
-			if strings.TrimSpace(options.Symbol) == "" {
-				return nil, nil, errors.New("news symbol must not be blank")
+			if strings.TrimSpace(options.Symbol) == "" || strings.Contains(options.Symbol, ",") {
+				return nil, nil, errors.New("news symbol must be a single nonblank ticker")
 			}
 			q.Set("s", options.Symbol)
 		}
