@@ -70,6 +70,7 @@ func main() {
 |---------|--------|-------------|
 | `client.OhlcvService` | `GetOhlcv(ctx, symbol, countryCode, format, from, to)` | Historical end-of-day OHLCV bars for a single ticker |
 | `client.IntradayService` | `GetIntraday(ctx, symbol, countryCode, interval, format, from, to)` | Unadjusted intraday OHLCV bars for a single ticker |
+| `client.FundamentalsService` | `GetOverview(ctx, symbol, countryCode)` | Common-stock profile and financial highlights (JSON) |
 | `client.SplitService` | `GetSplits(ctx, symbol, countryCode, format, from, to)` | Historical stock splits for a single ticker |
 | `client.DividendService` | `GetDividends(ctx, symbol, countryCode, format, from, to)` | Historical dividends for a single ticker (defaults to JSON for full details) |
 | `client.CalendarService` | `GetEarnings(ctx, symbols, from, to)` | Reported and upcoming earnings by report date (JSON) |
@@ -88,6 +89,8 @@ Match each quote to its symbol using `LiveQuote.Code`. If a symbol appears more 
 If any numeric field contains `NA`, `GetQuotes` returns a decoding error and the HTTP response. It returns no quotes from that batch.
 
 The [earnings calendar](https://eodhd.com/financial-apis/calendar-upcoming-earnings-ipos-and-splits) defaults to today through seven days ahead, even for a single symbol. For historical results, pass explicit dates. A year across all tickers can return about 21 MB, so split large requests into shorter date ranges.
+
+For [stock fundamentals](https://eodhd.com/financial-apis/stock-etfs-fundamental-data-feeds), `client.FundamentalsService.GetOverview(ctx, "AAPL", nil)` requests only `General` and `Highlights` for `AAPL.US`. EODHD counts each request as 10 API calls. Check sections and fields for `nil` to distinguish missing data from reported zeros.
 
 For [intraday prices](https://eodhd.com/financial-apis/intraday-historical-data-api), use `"1m"` (up to 120 days), `"5m"` (600 days) or `"1h"` (7,200 days). An empty interval selects `"5m"`. Prices are unadjusted for splits and dividends.
 
@@ -286,11 +289,9 @@ For newer prices, start a new directory: copy `tickers.txt` there and run the co
 
 ## Status and roadmap
 
-See [Supported Endpoints](#supported-endpoints) for current coverage. The following endpoints are still on the roadmap.
+See [Supported Endpoints](#supported-endpoints) for current coverage. Fundamentals support is limited to common-stock overviews.
 
-- Fundamentals ([#77](https://github.com/paulschick/eodhd/issues/77))
-
-If you need one of them, or one that is not listed, [open an issue](https://github.com/paulschick/eodhd/issues).
+To request support for another endpoint or instrument type, [open an issue](https://github.com/paulschick/eodhd/issues).
 
 ## Contributing
 
