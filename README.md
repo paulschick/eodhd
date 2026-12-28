@@ -77,6 +77,7 @@ func main() {
 | `client.ExchangesService` | `GetExchanges(ctx)` | List of all supported financial exchanges |
 | `client.ExchangesService` | `GetExchangeDetails(ctx, code)` | Trading hours and holidays for a v2 exchange code (e.g. `XHKG`) |
 | `client.SearchService` | `Search(ctx, query, options)` | Find active instruments by ticker, company name, or ISIN |
+| `client.NewsService` | `GetNews(ctx, options)` | Financial news articles by ticker, topic, or date range (JSON) |
 
 The [earnings calendar](https://eodhd.com/financial-apis/calendar-upcoming-earnings-ipos-and-splits) defaults to today through seven days ahead, even for a single symbol. For historical results, pass explicit dates. A year across all tickers can return about 21 MB, so split large requests into shorter date ranges.
 
