@@ -86,8 +86,10 @@ type Client struct {
 	limiterBurst      float64
 
 	// services
-	OhlcvService     *OhlcvService
-	IntradayService  *IntradayService
+	OhlcvService        *OhlcvService
+	IntradayService     *IntradayService
+	FundamentalsService *FundamentalsService
+
 	ExchangesService *ExchangesService
 	TickerService    *TickerService
 	BulkEodService   *BulkEodService
@@ -154,6 +156,7 @@ func NewClient(token string, options ...ClientOption) (*Client, error) {
 
 	client.OhlcvService = NewOhlcvService(client)
 	client.IntradayService = NewIntradayService(client)
+	client.FundamentalsService = NewFundamentalsService(client)
 	client.ExchangesService = NewExchangesService(client)
 	client.TickerService = NewTickerService(client)
 	client.BulkEodService = NewBulkEodService(client)
