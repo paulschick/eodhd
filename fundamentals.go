@@ -21,19 +21,19 @@ func NewFundamentalsService(c RequestClient) *FundamentalsService {
 }
 
 // StockOverview holds the two fundamentals sections returned by GetOverview.
-// Missing or null fields are nil, so reported zeros remain distinguishable.
+// Missing or null fields are nil.
 type StockOverview struct {
 	General    *StockGeneral    `json:"General"`
 	Highlights *StockHighlights `json:"Highlights"`
 }
 
 // StockGeneral describes a common stock and its issuer.
-// Listings and Officers retain the API's JSON for each collection.
 type StockGeneral struct {
 	Code                  *string          `json:"Code"`
 	Type                  *string          `json:"Type"`
 	Name                  *string          `json:"Name"`
 	Exchange              *string          `json:"Exchange"`
+	OperatingMIC          *string          `json:"OperatingMIC"`
 	ExchangeMarket        *string          `json:"ExchangeMarket"`
 	CurrencyCode          *string          `json:"CurrencyCode"`
 	CurrencyName          *string          `json:"CurrencyName"`
@@ -109,7 +109,7 @@ type StockHighlights struct {
 	QuarterlyEarningsGrowthYOY *float64 `json:"QuarterlyEarningsGrowthYOY"`
 }
 
-// GetOverview fetches only General and Highlights for a common stock in JSON.
+// GetOverview fetches only General and Highlights for a common stock.
 // Pass the raw symbol and exchange code separately. A nil countryCode selects US.
 func (s *FundamentalsService) GetOverview(ctx context.Context, symbol string, countryCode *string) (*StockOverview, *Response, error) {
 	if strings.TrimSpace(symbol) == "" {
