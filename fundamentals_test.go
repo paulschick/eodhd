@@ -30,7 +30,7 @@ func TestFundamentalsService_GetOverview(t *testing.T) {
 				}
 				w.Header().Set(RateLimitHeader, "1000")
 				_, _ = io.WriteString(w, `{
-					"General":{"Name":"Example Inc.","ISIN":null,"IsDelisted":false,"FullTimeEmployees":125},
+					"General":{"Name":"Example Inc.","OperatingMIC":"XNAS","ISIN":null,"IsDelisted":false,"FullTimeEmployees":125},
 					"Highlights":{"MarketCapitalization":4000000000000,"PERatio":18.75,"DividendYield":0,"EBITDA":null}
 				}`)
 			}))
@@ -44,7 +44,8 @@ func TestFundamentalsService_GetOverview(t *testing.T) {
 				t.Fatalf("GetOverview returned %+v, %v, %v", got, resp, err)
 			}
 			g, h := got.General, got.Highlights
-			if g.Name == nil || *g.Name != "Example Inc." || g.ISIN != nil || g.IsDelisted == nil || *g.IsDelisted ||
+			if g.Name == nil || *g.Name != "Example Inc." || g.OperatingMIC == nil || *g.OperatingMIC != "XNAS" ||
+				g.ISIN != nil || g.IsDelisted == nil || *g.IsDelisted ||
 				g.FullTimeEmployees == nil || *g.FullTimeEmployees != 125 {
 				t.Errorf("unexpected profile: %+v", g)
 			}

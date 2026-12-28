@@ -33,6 +33,7 @@ type StockGeneral struct {
 	Type                  *string          `json:"Type"`
 	Name                  *string          `json:"Name"`
 	Exchange              *string          `json:"Exchange"`
+	OperatingMIC          *string          `json:"OperatingMIC"`
 	ExchangeMarket        *string          `json:"ExchangeMarket"`
 	CurrencyCode          *string          `json:"CurrencyCode"`
 	CurrencyName          *string          `json:"CurrencyName"`
