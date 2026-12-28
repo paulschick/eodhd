@@ -69,6 +69,7 @@ func main() {
 | Service | Method | Description |
 |---------|--------|-------------|
 | `client.OhlcvService` | `GetOhlcv(ctx, symbol, countryCode, format, from, to)` | Historical end-of-day OHLCV bars for a single ticker |
+| `client.IntradayService` | `GetIntraday(ctx, symbol, countryCode, interval, format, from, to)` | Unadjusted intraday OHLCV bars for a single ticker |
 | `client.SplitService` | `GetSplits(ctx, symbol, countryCode, format, from, to)` | Historical stock splits for a single ticker |
 | `client.DividendService` | `GetDividends(ctx, symbol, countryCode, format, from, to)` | Historical dividends for a single ticker (defaults to JSON for full details) |
 | `client.CalendarService` | `GetEarnings(ctx, symbols, from, to)` | Reported and upcoming earnings by report date (JSON) |
@@ -81,6 +82,10 @@ func main() {
 
 The [earnings calendar](https://eodhd.com/financial-apis/calendar-upcoming-earnings-ipos-and-splits) defaults to today through seven days ahead, even for a single symbol. For historical results, pass explicit dates. A year across all tickers can return about 21 MB, so split large requests into shorter date ranges.
 
+For [intraday prices](https://eodhd.com/financial-apis/intraday-historical-data-api), use `"1m"` (up to 120 days), `"5m"` (600 days) or `"1h"` (7,200 days). An empty interval selects `"5m"`. Prices are unadjusted for splits and dividends.
+
+Pass both `from` and `to` to check the range before sending a request. The client compares UTC Unix timestamps in whole seconds and counts each day as 24 hours. If you pass only one bound, EODHD supplies the other and may return HTTP 422 for an invalid range. Omit both to get the last 120 days at any interval.
+
 More runnable examples are available in [`cmd/examples/`](cmd/examples/).
 
 ## Configuration Options
@@ -88,6 +93,8 @@ More runnable examples are available in [`cmd/examples/`](cmd/examples/).
 ### Response Formats
 
 Most endpoints that accept a `*eodhd.RequestFormat` argument default to CSV when it is `nil`. Dividend history defaults to JSON; CSV includes only the ex-dividend date and split-adjusted amount.
+
+Intraday prices also default to JSON so a missing volume stays `nil` and a reported zero stays distinct. With CSV, the decoder treats an empty volume field as zero.
 
 - `eodhd.GetFormatCsv()` — CSV format
 - `eodhd.GetFormatJson()` — JSON format
@@ -272,12 +279,9 @@ For newer prices, start a new directory: copy `tickers.txt` there and run the co
 
 ## Status and roadmap
 
-The client covers seven endpoints today: historical OHLCV, stock splits, dividends, bulk end-of-day prices, tickers, exchanges, and ticker search.
-
-These endpoints are next:
+See [Supported Endpoints](#supported-endpoints) for current coverage. The following endpoints are still on the roadmap.
 
 - Fundamentals ([#77](https://github.com/paulschick/eodhd/issues/77))
-- Intraday prices ([#75](https://github.com/paulschick/eodhd/issues/75))
 - Real-time prices ([#76](https://github.com/paulschick/eodhd/issues/76))
 
 If you need one of them, or one that is not listed, [open an issue](https://github.com/paulschick/eodhd/issues).
