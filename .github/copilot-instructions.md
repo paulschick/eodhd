@@ -8,5 +8,5 @@ Choose an open issue, check for an existing pull request, and reproduce the beha
 - `go vet ./...` and `go test ./...` pass.
 - Keep the pull request to one focused change and link the issue with a GitHub closing keyword (for example, `Closes #N`, `Fixes #N`, or `Resolves #N`).
 - For new behavior or a bug fix, add a test that fails against the old code.
-- Do not open dependency-update or translation pull requests.
+- Do not open dependency-update or translation pull requests. Dependabot opens the dependency updates, and its pull requests do not need a linked issue or an AI disclosure.
 - Disclose in the pull request description if an AI agent wrote the change.
